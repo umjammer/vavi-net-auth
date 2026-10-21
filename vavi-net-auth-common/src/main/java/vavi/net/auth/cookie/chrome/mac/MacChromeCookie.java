@@ -91,6 +91,10 @@ public class MacChromeCookie implements vavi.net.auth.cookie.Cookie {
 
     private static final String kEncryptionVersionPrefix = "v10";
 
+    /** since cookie db version 24, a decrypted value is prefixed by sha256 of the host key */
+    private static final int kDomainHashVersion = 24;
+    private static final int kDomainHashLength = 32;
+
     static final String dbPath = System.getProperty("user.home") + "/Library/Application Support/Google/Chrome/Default/Cookies";
 
     // NOTE: Chrome uses Win32_FILETIME format
@@ -120,6 +124,12 @@ public class MacChromeCookie implements vavi.net.auth.cookie.Cookie {
         try (Connection conn = DriverManager.getConnection(url + tmp, username, password);
              PreparedStatement statement = conn.prepareStatement(sql)) {
 
+            int dbVersion = 0;
+            try (PreparedStatement meta = conn.prepareStatement("SELECT value FROM meta WHERE key = 'version'");
+                 ResultSet rs = meta.executeQuery()) {
+                if (rs.next()) dbVersion = Integer.parseInt(rs.getString(1));
+            }
+
             statement.setString(1, "%" + hostKey + "%");
             ResultSet resultSet = statement.executeQuery();
 
@@ -136,6 +146,9 @@ public class MacChromeCookie implements vavi.net.auth.cookie.Cookie {
                         Arrays.equals(Arrays.copyOfRange(encryptedValue, 0, 3), kEncryptionVersionPrefix.getBytes())) {
                     encryptedValue = Arrays.copyOfRange(encryptedValue, 3, encryptedValue.length);  // Trim prefix "v10"
                     byte[] decrypted = cipher.doFinal(encryptedValue);
+                    if (dbVersion >= kDomainHashVersion && decrypted.length >= kDomainHashLength) {
+                        decrypted = Arrays.copyOfRange(decrypted, kDomainHashLength, decrypted.length);
+                    }
                     value = new String(decrypted, StandardCharsets.US_ASCII);
 //                } else {
 //logger.log(Level.WARNING, "length: " + encryptedValue.length + "\n" + StringUtil.getDump(encryptedValue));
