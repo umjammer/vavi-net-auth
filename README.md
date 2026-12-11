@@ -12,12 +12,12 @@ Java OAuth2, auto login, totp and cookie etc.
 
 | brand        | authorize | auto-login | totp | refresh | library                                                                          |
 |--------------|:---------:|:----------:|:----:|:-------:|----------------------------------------------------------------------------------|
-| google       |     ✅     |     🚧     |      |    ?    | [google-api-java-client](https://developers.google.com/api-client-library/java/) |
-| microsoft    |     ✅     |     🚧     |      |    ✅    | [oauth2-essentials](https://github.com/dmfs/oauth2-essentials)                   |
-| dropbox      |     ✅     |     🚧     |      |    -    | [dropbox-core-sdk](https://github.com/dropbox/dropbox-sdk-java)                  |
-| box          |     ✅     |     🚧     |      |   🚧    | [box-java-sdk](https://github.com/box/box-java-sdk)                              |
+| google       |    ✅     |     ⛔     |  ⛔  |    ?    | [google-api-java-client](https://developers.google.com/api-client-library/java/) |
+| microsoft    |    ✅     |     ⛔     |  ⛔  |   ✅    | [oauth2-essentials](https://github.com/dmfs/oauth2-essentials)                   |
+| dropbox      |    ✅     |     ⛔     |  ⛔  |    -    | [dropbox-core-sdk](https://github.com/dropbox/dropbox-sdk-java)                  |
+| box          |    ✅     |     ⛔     |  ⛔  |   🚧    | [box-java-sdk](https://github.com/box/box-java-sdk)                              |
 | amazon (acd) |           |            |      |         | []()                                                                             |
-| amazon (web) |     -     |     ✅      |      |    -    | []()                                                                             |
+| amazon (web) |     -     |     ✅     |      |    -    | []()                                                                             |
 | flickr       |           |            |      |         | []()                                                                             |
 | facebook     |           |            |      |         | []()                                                                             |
 
@@ -51,6 +51,6 @@ Java OAuth2, auto login, totp and cookie etc.
 
  * google data store to prefs (wip)
  * refer to cyberduck profile
- * box when refresh token expired
+ * ~~box when refresh token expired~~
  * [`GoogleCredentials#getApplicationDefault()`](https://cloud.google.com/docs/authentication/application-default-credentials) !!!
  * ~~only cookie.chrome.mac uses jna~~ 

@@ -14,6 +14,8 @@ import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.List;
 
+import com.box.sdkgen.box.errors.BoxAPIError;
+import com.box.sdkgen.box.errors.BoxSDKError;
 import com.box.sdkgen.box.oauth.BoxOAuth;
 import com.box.sdkgen.box.oauth.OAuthConfig;
 import com.box.sdkgen.box.tokenstorage.TokenStorage;
@@ -75,6 +77,7 @@ logger.log(Level.TRACE, "normal authorizer");
             public void store(AccessToken accessToken) {
                 logger.log(Level.TRACE, "store token");
                 try {
+                    Files.createDirectories(file.getParent());
                     Files.writeString(file,
                             accessToken.getAccessToken() + "\n" +
                                     accessToken.getRefreshToken() + "\n",
@@ -88,7 +91,14 @@ logger.log(Level.TRACE, "normal authorizer");
             public AccessToken get() {
                 logger.log(Level.TRACE, "get token");
                 try {
+                    if (!Files.exists(file)) {
+                        return null;
+                    }
                     List<String> tokens = Files.readAllLines(file);
+                    if (tokens.size() < 2) {
+                        logger.log(Level.WARNING, "broken token file: " + file);
+                        return null;
+                    }
                     return new AccessToken.Builder()
                             .accessToken(tokens.get(0))
                             .refreshToken(tokens.get(1))
@@ -103,42 +113,45 @@ logger.log(Level.TRACE, "normal authorizer");
             public void clear() {
                 logger.log(Level.TRACE, "clear token");
                 try {
-                    Files.delete(file);
+                    Files.deleteIfExists(file);
                 } catch (IOException e) {
                     logger.log(Level.ERROR, e.getMessage(), e);
                 }
             }
         };
 
-        boolean login = false;
-
-        BoxClient client = null;
+        OAuthConfig config = new OAuthConfig.Builder(appCredential.getClientId(), appCredential.getClientSecret())
+                .tokenStorage(tokenStorage)
+                .build();
+        BoxOAuth auth = new BoxOAuth(config);
+        BoxClient client = new BoxClient(auth);
 
         if (Files.exists(file)) {
+            // constructing BoxOAuth/BoxClient never touches the network, so the stored tokens
+            // must be verified by a real api call. when the access token is expired, the sdk
+            // refreshes it by the refresh token automatically (401 -> refreshToken()).
+            // when the refresh token is also expired, /oauth2/token responds 400 (invalid_grant).
             try {
-                OAuthConfig config = new OAuthConfig.Builder(appCredential.getClientId(), appCredential.getClientSecret())
-                        .tokenStorage(tokenStorage)
-                        .build();
-                BoxOAuth auth = new BoxOAuth(config);
-                client = new BoxClient(auth);
-                login = true;
-            } catch (Exception e) {
+                client.getUsers().getUserMe();
+                logger.log(Level.DEBUG, "login using stored tokens");
+                return client;
+            } catch (BoxAPIError e) {
+                int status = e.getResponseInfo() != null ? e.getResponseInfo().getStatusCode() : -1;
+                if (status != 400 && status != 401) {
+                    throw new IOException(e);
+                }
                 logger.log(Level.TRACE, e.getMessage(), e);
-                logger.log(Level.INFO, "login using refresh token is failed");
+                logger.log(Level.INFO, "login using refresh token is failed (" + status + "), re-login");
+            } catch (BoxSDKError e) {
+                // e.g. broken token file
+                logger.log(Level.TRACE, e.getMessage(), e);
+                logger.log(Level.INFO, "login using stored tokens is failed, re-login");
             }
         }
 
-        if (!login) {
-            OAuthConfig config = new OAuthConfig.Builder(appCredential.getClientId(), appCredential.getClientSecret())
-                    .tokenStorage(tokenStorage)
-                    .build();
-            BoxOAuth auth = new BoxOAuth(config);
-
-            String authorizationUrl = auth.getAuthorizeUrl();
-            String authorizationCode = (String) OAuth2.getAuthenticator(authenticatorClassName, OAuth2AppCredential.class, wrap(appCredential, authorizationUrl)).authorize(userCredential);
-            auth.getTokensAuthorizationCodeGrant(authorizationCode);
-            client = new BoxClient(auth);
-        }
+        String authorizationUrl = auth.getAuthorizeUrl();
+        String authorizationCode = (String) OAuth2.getAuthenticator(authenticatorClassName, OAuth2AppCredential.class, wrap(appCredential, authorizationUrl)).authorize(userCredential);
+        auth.getTokensAuthorizationCodeGrant(authorizationCode); // stores new access/refresh tokens
 
         return client;
     }
