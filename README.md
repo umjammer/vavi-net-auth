@@ -27,7 +27,7 @@ Java OAuth2, auto login, totp and cookie etc.
 
  * [maven](https://jitpack.io/#umjammer/vavi-net-auth)
 
-### ~~selenium chrome driver~~ (obsolete, use os default browser)
+### ~~selenium chrome driver~~ ... obsolete, use os default browser
 
  * Download the [chromedriver executable](https://chromedriver.chromium.org/downloads) and locate it into some directory.
    * Don't forget to run jvm with the jvm argument `-Dwebdriver.chrome.driver=/usr/local/bin/chromedriver`.
