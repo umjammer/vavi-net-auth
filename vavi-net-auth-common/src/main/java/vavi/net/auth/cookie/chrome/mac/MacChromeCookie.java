@@ -140,7 +140,7 @@ public class MacChromeCookie implements vavi.net.auth.cookie.Cookie {
                 String name = resultSet.getString(4);
                 String value = resultSet.getString(5);
                 byte[] encryptedValue = resultSet.getBytes(6);
-                int exptime = resultSet.getInt(7);
+                long exptime = resultSet.getLong(7); // negative for session cookies (expires_utc = 0)
 
                 if (encryptedValue.length > 3 &&
                         Arrays.equals(Arrays.copyOfRange(encryptedValue, 0, 3), kEncryptionVersionPrefix.getBytes())) {

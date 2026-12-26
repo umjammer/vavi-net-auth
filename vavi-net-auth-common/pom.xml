@@ -7,7 +7,7 @@
   <parent>
     <groupId>vavi</groupId>
     <artifactId>vavi-net-auth</artifactId>
-    <version>0.1.17</version>
+    <version>0.1.18</version>
   </parent>
 
   <artifactId>vavi-net-auth-common</artifactId>
@@ -33,19 +33,19 @@
     <dependency>
       <groupId>com.github.umjammer</groupId> <!-- vavi / com.github.umjammer -->
       <artifactId>vavi-commons</artifactId>
-      <version>1.1.25</version>
+      <version>1.1.26</version>
     </dependency>
 
     <dependency>
       <groupId>org.seleniumhq.selenium</groupId>
       <artifactId>selenium-java</artifactId>
-      <version>4.54.0</version>
+      <version>4.55.0</version>
     </dependency>
 
     <dependency>
       <groupId>org.seleniumhq.selenium</groupId>
       <artifactId>selenium-chrome-driver</artifactId>
-      <version>4.54.0</version>
+      <version>4.55.0</version>
     </dependency>
 
     <dependency>
@@ -63,7 +63,7 @@
 <dependency>
   <groupId>org.json</groupId>
   <artifactId>json</artifactId>
-  <version>20260814</version>
+  <version>20261213</version>
 </dependency>
     <dependency>
       <groupId>org.dmfs</groupId>
